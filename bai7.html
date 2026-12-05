@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trắc nghiệm Từ vựng Bài 7 - Minna no Nihongo</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #15803d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.88rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .score-good { color: var(--correct-text); }
+    .score-bad { color: var(--wrong-text); }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 24px 16px;
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .q-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .q-main {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .q-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      min-height: 24px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .q-main { font-size: 1.65rem; }
+    }
+
+    .option-btn {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      text-align: left;
+      font-size: 1rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 62px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text) !important;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg) !important;
+      border-color: var(--wrong-border) !important;
+      color: var(--wrong-text) !important;
+    }
+
+    .opt-main {
+      font-weight: 500;
+    }
+
+    .opt-sub {
+      font-size: 0.82rem;
+      opacity: 0.85;
+      margin-top: 3px;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 24px 10px;
+    }
+
+    .result-box h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .result-score {
+      font-size: 2.6rem;
+      font-weight: 800;
+      margin: 14px 0;
+      color: var(--text);
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Từ vựng Bài 7 — Minna no Nihongo</h1>
+      <p>Trắc nghiệm toàn bộ 69 từ vựng &amp; mẫu câu giao tiếp</p>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <select id="modeSelect">
+          <option value="jp-vi">Nhật → Việt</option>
+          <option value="vi-jp">Việt → Nhật</option>
+        </select>
+        <select id="limitSelect">
+          <option value="69">Tất cả (69 câu)</option>
+          <option value="20">Ngẫu nhiên 20 câu</option>
+          <option value="10">Ngẫu nhiên 10 câu</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="toggle"><input type="checkbox" id="showKanji" checked> Kanji</label>
+        <label class="toggle"><input type="checkbox" id="showRomaji" checked> Romaji</label>
+      </div>
+    </div>
+
+    <div id="quizArea">
+      <div class="stats-bar">
+        <span id="progressText">Câu 1 / 69</span>
+        <span>
+          Đúng: <span id="correctCount" class="score-good">0</span> |
+          Sai: <span id="wrongCount" class="score-bad">0</span>
+        </span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <div class="question-box">
+        <div class="q-label" id="qLabel">Chọn nghĩa tiếng Việt đúng</div>
+        <div class="q-main" id="qMain">Đang tải...</div>
+        <div class="q-sub" id="qSub"></div>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-secondary" id="restartBtn">Làm lại từ đầu</button>
+        <button type="button" class="btn btn-primary hidden" id="nextBtn">Câu tiếp theo →</button>
+      </div>
+    </div>
+
+    <div id="resultArea" class="result-box hidden">
+      <h2>Hoàn thành bài luyện tập!</h2>
+      <p id="resultSummary">Tỷ lệ chính xác: 0%</p>
+      <div class="result-score" id="finalScore">0 / 69</div>
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary" id="retryAllBtn">Luyện lại toàn bộ</button>
+        <button type="button" class="btn btn-secondary hidden" id="retryWrongBtn">Ôn lại câu sai (0)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      const VOCAB_DATA = [
+        { id: 1, jp: "きります", kanji: "切ります", romaji: "kirimasu", vi: "cắt, thái" },
+        { id: 2, jp: "おくります", kanji: "送ります", romaji: "okurimasu", vi: "gửi" },
+        { id: 3, jp: "あげます", kanji: "", romaji: "agemasu", vi: "cho, tặng" },
+        { id: 4, jp: "もらいます", kanji: "", romaji: "moraimasu", vi: "nhận" },
+        { id: 5, jp: "かします", kanji: "貸します", romaji: "kashimasu", vi: "cho mượn, cho vay" },
+        { id: 6, jp: "かります", kanji: "借ります", romaji: "karimasu", vi: "mượn, vay" },
+        { id: 7, jp: "おしえます", kanji: "教えます", romaji: "oshiemasu", vi: "dạy, chỉ dẫn" },
+        { id: 8, jp: "ならいます", kanji: "習います", romaji: "naraimasu", vi: "học, tập (từ ai đó)" },
+        { id: 9, jp: "［でんわを］かけます", kanji: "［電話を］かけます", romaji: "[denwa o] kakemasu", vi: "gọi [điện thoại]" },
+        { id: 10, jp: "て", kanji: "手", romaji: "te", vi: "tay" },
+        { id: 11, jp: "はし", kanji: "", romaji: "hashi", vi: "đũa" },
+        { id: 12, jp: "スプーン", kanji: "", romaji: "supūn", vi: "thìa, muỗng" },
+        { id: 13, jp: "ナイフ", kanji: "", romaji: "naifu", vi: "dao" },
+        { id: 14, jp: "フォーク", kanji: "", romaji: "fōku", vi: "dĩa, nĩa" },
+        { id: 15, jp: "はさみ", kanji: "", romaji: "hasami", vi: "cái kéo" },
+        { id: 16, jp: "パソコン", kanji: "", romaji: "pasokon", vi: "máy tính cá nhân" },
+        { id: 17, jp: "ケータイ", kanji: "", romaji: "kētai", vi: "điện thoại di động" },
+        { id: 18, jp: "メール", kanji: "", romaji: "mēru", vi: "thư điện tử, email" },
+        { id: 19, jp: "ねんがじょう", kanji: "年賀状", romaji: "nengajō", vi: "thiệp chúc mừng năm mới" },
+    { id: 20, jp: "パンチ", kanji: "", romaji: "panchi", vi: "cái đục lỗ (giấy)" },
+    { id: 21, jp: "ホッチキス", kanji: "", romaji: "hotchikisu", vi: "cái dập ghim" },
+    { id: 22, jp: "セロテープ", kanji: "", romaji: "serotēpu", vi: "băng dính trong" },
+    { id: 23, jp: "けしゴム", kanji: "消しゴム", romaji: "keshigomu", vi: "cục tẩy, cục gôm" },
+    { id: 24, jp: "かみ", kanji: "紙", romaji: "kami", vi: "giấy" },
+    { id: 25, jp: "スマートフォン／スマホ", kanji: "", romaji: "sumātofon / sumaho", vi: "điện thoại thông minh" },
+    { id: 26, jp: "はな", kanji: "花", romaji: "hana", vi: "hoa, bông hoa" },
+    { id: 27, jp: "シャツ", kanji: "", romaji: "shatsu", vi: "áo sơ mi" },
+    { id: 28, jp: "プレゼント", kanji: "", romaji: "purezento", vi: "quà tặng" },
+    { id: 29, jp: "にもつ", kanji: "荷物", romaji: "nimotsu", vi: "hành lý, đồ đạc" },
+    { id: 30, jp: "おかね", kanji: "お金", romaji: "okane", vi: "tiền" },
+    { id: 31, jp: "きっぷ", kanji: "切符", romaji: "kippu", vi: "vé (tàu, xe...)" },
+    { id: 32, jp: "クリスマス", kanji: "", romaji: "Kurisumasu", vi: "Lễ Giáng sinh" },
+    { id: 33, jp: "りょこう", kanji: "旅行", romaji: "ryokō", vi: "chuyến du lịch" },
+    { id: 34, jp: "おみやげ", kanji: "お土産", romaji: "omiyage", vi: "quà lưu niệm, đặc sản" },
+    { id: 35, jp: "ヨーロッパ", kanji: "", romaji: "Yōroppa", vi: "châu Âu" },
+    { id: 36, jp: "スペイン", kanji: "", romaji: "Supein", vi: "Tây Ban Nha" },
+    { id: 37, jp: "ちち", kanji: "父", romaji: "chichi", vi: "bố, ba (của mình)" },
+    { id: 38, jp: "はは", kanji: "母", romaji: "haha", vi: "mẹ, má (của mình)" },
+    { id: 39, jp: "おとうさん", kanji: "お父さん", romaji: "otōsan", vi: "bố, ba (của người khác / gọi bố mình)" },
+    { id: 40, jp: "おかあさん", kanji: "お母さん", romaji: "okāsan", vi: "mẹ, má (của người khác / gọi mẹ mình)" },
+    { id: 41, jp: "そふ", kanji: "祖父", romaji: "sofu", vi: "ông (của mình)" },
+    { id: 42, jp: "おじいさん", kanji: "", romaji: "ojiisan", vi: "ông (của người khác / gọi ông mình)" },
+    { id: 43, jp: "そぼ", kanji: "祖母", romaji: "sobo", vi: "bà (của mình)" },
+    { id: 44, jp: "おばあさん", kanji: "", romaji: "obaasan", vi: "bà (của người khác / gọi bà mình)" },
+    { id: 45, jp: "あに", kanji: "兄", romaji: "ani", vi: "anh trai (của mình)" },
+    { id: 46, jp: "おにいさん", kanji: "お兄さん", romaji: "oniisan", vi: "anh trai (của người khác / gọi anh mình)" },
+    { id: 47, jp: "あね", kanji: "姉", romaji: "ane", vi: "chị gái (của mình)" },
+    { id: 48, jp: "おねえさん", kanji: "お姉さん", romaji: "oneesan", vi: "chị gái (của người khác / gọi chị mình)" },
+    { id: 49, jp: "おとうと", kanji: "弟", romaji: "otōto", vi: "em trai (của mình)" },
+    { id: 50, jp: "おとうとさん", kanji: "弟さん", romaji: "otōtosan", vi: "em trai (của người khác)" },
+    { id: 51, jp: "いもうと", kanji: "妹", romaji: "imōto", vi: "em gái (của mình)" },
+    { id: 52, jp: "いもうとさん", kanji: "妹さん", romaji: "imōtosan", vi: "em gái (của người khác)" },
+    { id: 53, jp: "つま／かない", kanji: "妻／家内", romaji: "tsuma / kanai", vi: "vợ (của mình)" },
+    { id: 54, jp: "おくさん", kanji: "奥さん", romaji: "okusan", vi: "vợ (của người khác)" },
+    { id: 55, jp: "おっと／しゅじん", kanji: "夫／主人", romaji: "otto / shujin", vi: "chồng (của mình)" },
+    { id: 56, jp: "ごしゅじん", kanji: "ご主人", romaji: "goshujin", vi: "chồng (của người khác)" },
+    { id: 57, jp: "こども", kanji: "子ども", romaji: "kodomo", vi: "con cái (của mình)" },
+    { id: 58, jp: "おこさん", kanji: "お子さん", romaji: "okosan", vi: "con cái (của người khác)" },
+    { id: 59, jp: "もう", kanji: "", romaji: "mō", vi: "đã... rồi" },
+    { id: 60, jp: "まだ", kanji: "", romaji: "mada", vi: "chưa" },
+    { id: 61, jp: "これから", kanji: "", romaji: "kore kara", vi: "từ bây giờ, sau đây" },
+    { id: 62, jp: "［～、］すてきですね", kanji: "［～、］素敵ですね", romaji: "[~,] suteki desu ne", vi: "[Cái gì đó] đẹp nhỉ / tuyệt quá nhỉ" },
+    { id: 63, jp: "ごめんください", kanji: "", romaji: "gomen kudasai", vi: "Xin lỗi có ai ở nhà không?" },
+    { id: 64, jp: "いらっしゃい", kanji: "", romaji: "irasshai", vi: "Hoan nghênh bạn / Chào mừng bạn đến chơi" },
+    { id: 65, jp: "どうぞ おあがり ください", kanji: "", romaji: "dōzo oagari kudasai", vi: "Mời bạn vào nhà" },
+    { id: 66, jp: "しつれいします", kanji: "失礼します", romaji: "shitsurei shimasu", vi: "Xin phép / Tôi xin thất lễ" },
+    { id: 67, jp: "［～は］いかがですか", kanji: "", romaji: "[~ wa] ikaga desu ka", vi: "Bạn dùng [món gì đó] nhé?" },
+    { id: 68, jp: "いただきます", kanji: "", romaji: "itadakimasu", vi: "Xin mời / Tôi xin nhận" },
+    { id: 69, jp: "ごちそうさま［でした］", kanji: "", romaji: "gochisōsama [deshita]", vi: "Cảm ơn vì bữa ăn ngon" }
+    ];
+let questions = [];
+let currentIndex = 0;
+let correctScore = 0;
+let wrongScore = 0;
+let wrongItems = [];
+let answered = false;
+const modeSelect = document.getElementById("modeSelect");
+const limitSelect = document.getElementById("limitSelect");
+const showKanji = document.getElementById("showKanji");
+const showRomaji = document.getElementById("showRomaji");
+const quizArea = document.getElementById("quizArea");
+const resultArea = document.getElementById("resultArea");
+const progressText = document.getElementById("progressText");
+const correctCount = document.getElementById("correctCount");
+const wrongCount = document.getElementById("wrongCount");
+const progressBar = document.getElementById("progressBar");
+const qLabel = document.getElementById("qLabel");
+const qMain = document.getElementById("qMain");
+const qSub = document.getElementById("qSub");
+const optionsGrid = document.getElementById("optionsGrid");
+const nextBtn = document.getElementById("nextBtn");
+const restartBtn = document.getElementById("restartBtn");
+const retryAllBtn = document.getElementById("retryAllBtn");
+const retryWrongBtn = document.getElementById("retryWrongBtn");
+function shuffle(arr) {
+const copy = arr.slice();
+for (let i = copy.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+const temp = copy[i];
+copy[i] = copy[j];
+copy[j] = temp;
+}
+return copy;
+}
+function getJpSubText(item) {
+const parts = [];
+if (showKanji.checked && item.kanji) parts.push(item.kanji);
+if (showRomaji.checked && item.romaji) parts.push(item.romaji);
+return parts.join(" • ");
+}
+function startQuiz(customList) {
+const limit = parseInt(limitSelect.value, 10);
+questions = customList ? shuffle(customList) : shuffle(VOCAB_DATA).slice(0, limit);
+currentIndex = 0;
+correctScore = 0;
+wrongScore = 0;
+wrongItems = [];
+quizArea.classList.remove("hidden");
+resultArea.classList.add("hidden");
+renderQuestion();
+}
+function renderQuestion() {
+answered = false;
+nextBtn.classList.add("hidden");
+const current = questions[currentIndex];
+const mode = modeSelect.value;
+progressText.textContent = "Câu " + (currentIndex + 1) + " / " + questions.length;
+correctCount.textContent = correctScore;
+wrongCount.textContent = wrongScore;
+progressBar.style.width = ((currentIndex / questions.length) * 100) + "%";
+if (mode === "jp-vi") {
+qLabel.textContent = "Chọn nghĩa tiếng Việt đúng";
+qMain.textContent = current.jp;
+qSub.textContent = getJpSubText(current);
+} else {
+qLabel.textContent = "Chọn từ tiếng Nhật đúng";
+qMain.textContent = current.vi;
+qSub.textContent = "";
+}
+const distractors = shuffle(
+VOCAB_DATA.filter(function (item) {
+return item.id !== current.id && item.vi !== current.vi;
+})
+).slice(0, 3);
+const options = shuffle([current].concat(distractors));
+optionsGrid.innerHTML = "";
+options.forEach(function (opt) {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "option-btn";
+btn.setAttribute("data-id", opt.id);
+const mainSpan = document.createElement("span");
+mainSpan.className = "opt-main";
+if (mode === "jp-vi") {
+mainSpan.textContent = opt.vi;
+btn.appendChild(mainSpan);
+} else {
+mainSpan.textContent = opt.jp;
+btn.appendChild(mainSpan);
+const subText = getJpSubText(opt);
+if (subText) {
+const subSpan = document.createElement("span");
+subSpan.className = "opt-sub";
+subSpan.textContent = subText;
+btn.appendChild(subSpan);
+}
+}
+btn.addEventListener("click", function () {
+handleAnswer(btn, opt, current);
+});
+optionsGrid.appendChild(btn);
+});
+}
+function handleAnswer(selectedBtn, selectedOpt, correctOpt) {
+if (answered) return;
+answered = true;
+const isCorrect = selectedOpt.id === correctOpt.id;
+const allBtns = optionsGrid.querySelectorAll(".option-btn");
+allBtns.forEach(function (btn) {
+btn.disabled = true;
+if (parseInt(btn.getAttribute("data-id"), 10) === correctOpt.id) {
+btn.classList.add("correct");
+}
+});
+if (isCorrect) {
+correctScore++;
+} else {
+wrongScore++;
+selectedBtn.classList.add("wrong");
+wrongItems.push(correctOpt);
+}
+correctCount.textContent = correctScore;
+wrongCount.textContent = wrongScore;
+nextBtn.classList.remove("hidden");
+}
+function showResult() {
+quizArea.classList.add("hidden");
+resultArea.classList.remove("hidden");
+progressBar.style.width = "100%";
+document.getElementById("finalScore").textContent = correctScore + " / " + questions.length;
+const percent = Math.round((correctScore / questions.length) * 100);
+document.getElementById("resultSummary").textContent = "Tỷ lệ chính xác: " + percent + "%";
+if (wrongItems.length > 0) {
+retryWrongBtn.classList.remove("hidden");
+retryWrongBtn.textContent = "Ôn lại câu sai (" + wrongItems.length + ")";
+} else {
+retryWrongBtn.classList.add("hidden");
+}
+}
+nextBtn.addEventListener("click", function () {
+currentIndex++;
+if (currentIndex < questions.length) {
+renderQuestion();
+} else {
+showResult();
+}
+});
+restartBtn.addEventListener("click", function () { startQuiz(null); });
+retryAllBtn.addEventListener("click", function () { startQuiz(null); });
+retryWrongBtn.addEventListener("click", function () { startQuiz(wrongItems); });
+modeSelect.addEventListener("change", function () { startQuiz(null); });
+limitSelect.addEventListener("change", function () { startQuiz(null); });
+showKanji.addEventListener("change", function () { if (!answered) renderQuestion(); });
+showRomaji.addEventListener("change", function () { if (!answered) renderQuestion(); });
+// Hỗ trợ phím tắt 1-4 để chọn nhanh và Enter để sang câu tiếp
+document.addEventListener("keydown", function (e) {
+if (resultArea.classList.contains("hidden")) {
+const btns = optionsGrid.querySelectorAll(".option-btn");
+if (["1", "2", "3", "4"].includes(e.key) && !answered) {
+const idx = parseInt(e.key, 10) - 1;
+if (btns[idx]) btns[idx].click();
+} else if (e.key === "Enter" && answered) {
+nextBtn.click();
+}
+}
+});
+startQuiz(null);
+});
+    </script>
+</body>
+</html>
