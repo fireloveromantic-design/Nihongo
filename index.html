@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>報告テンプレート</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background-color: #f3f4f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    max-width: 500px;
+    width: 100%;
+    font-size: 20px;
+    line-height: 2.3;
+    color: #111827;
+  }
+  select, input[type="number"] {
+    font-family: inherit;
+    font-size: 18px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1.5px solid #9ca3af;
+    border-radius: 6px;
+    background-color: #f9fafb;
+    color: #111827;
+    text-align: center;
+    outline: none;
+    vertical-align: middle;
+  }
+  select {
+    min-width: 56px;
+  }
+  #weekday {
+    min-width: 105px;
+  }
+  select:focus, input[type="number"]:focus {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+  }
+  input[type="number"] {
+    width: 68px;
+  }
+  .actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+  }
+  button {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-copy {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+  .btn-copy:active {
+    background-color: #1d4ed8;
+  }
+  .btn-reset {
+    background-color: #e5e7eb;
+    color: #374151;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div>しつれいします。ほうこくしてもいいですか。</div>
+  <div>
+    今日は
+    <select id="month">
+      <option value="">--</option>
+    </select>月
+    <select id="day">
+      <option value="">--</option>
+    </select>日、
+    <select id="weekday">
+      <option value="">----</option>
+      <option value="月曜日">月曜日</option>
+      <option value="火曜日">火曜日</option>
+      <option value="水曜日">水曜日</option>
+      <option value="木曜日">木曜日</option>
+      <option value="金曜日">金曜日</option>
+      <option value="土曜日">土曜日</option>
+      <option value="日曜日">日曜日</option>
+    </select>です。
+  </div>
+  <div>ごうけいは : <input type="number" id="total" min="0" inputmode="numeric">人</div>
+  <div>しゅっせきは : <input type="number" id="present" min="0" inputmode="numeric">人</div>
+  <div>けっせきは : <input type="number" id="absent" min="0" inputmode="numeric">人</div>
+  <div>いじょうです。しつれいします。</div>
+
+  <div class="actions">
+    <button type="button" class="btn-reset" onclick="resetForm()">クリア</button>
+    <button type="button" class="btn-copy" onclick="copyReport()">コピー</button>
+  </div>
+</div>
+
+<script>
+  const monthSelect = document.getElementById('month');
+  for (let i = 1; i <= 12; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i;
+    monthSelect.appendChild(opt);
+  }
+
+  const daySelect = document.getElementById('day');
+  for (let i = 1; i <= 31; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i;
+    daySelect.appendChild(opt);
+  }
+
+  function resetForm() {
+    document.getElementById('month').value = '';
+    document.getElementById('day').value = '';
+    document.getElementById('weekday').value = '';
+    document.getElementById('total').value = '';
+    document.getElementById('present').value = '';
+    document.getElementById('absent').value = '';
+  }
+
+  function copyReport() {
+    const m = document.getElementById('month').value || '　';
+    const d = document.getElementById('day').value || '　';
+    const w = document.getElementById('weekday').value || '　　　';
+    const total = document.getElementById('total').value || '　';
+    const present = document.getElementById('present').value || '　';
+    const absent = document.getElementById('absent').value || '　';
+
+    const text = `しつれいします。ほうこくしてもいいですか。
+今日は${m}月${d}日、${w}です。
+ごうけいは : ${total}人
+しゅっせきは : ${present}人
+けっせきは : ${absent}人
+いじょうです。しつれいします。`;
+
+    // Cơ chế sao chép tương thích mọi trình duyệt & mở file trực tiếp
+    const tempInput = document.createElement('textarea');
+    tempInput.value = text;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    tempInput.setSelectionRange(0, 99999);
+    
+    try {
+      document.execCommand('copy');
+      alert('コピーしました！');
+    } catch (err) {
+      alert('コピーできませんでした。手動でコピーしてください。');
+    }
+    
+    document.body.removeChild(tempInput);
+  }
+</script>
+
+</body>
+</html>
